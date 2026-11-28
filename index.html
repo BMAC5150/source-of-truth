@@ -199,23 +199,24 @@ section{position:relative;padding-block:clamp(52px,12vw,116px)}
 /* ---------- in-page reader overlay ---------- */
 .reader{position:fixed;inset:0;z-index:400;display:flex;flex-direction:column;background:radial-gradient(70% 34% at 50% 0%,rgba(139,58,58,.26),transparent 60%),var(--paper)}
 .reader[hidden]{display:none}
-.reader .rbar{position:sticky;top:0;display:flex;align-items:center;gap:10px;min-height:56px;padding:0 max(14px,env(safe-area-inset-left,0px));background:rgba(13,15,14,.95);border-bottom:1px solid var(--hair);flex:none}
-.reader .home{display:inline-flex;align-items:center;gap:9px;font-family:var(--f-mono);font-size:11px;letter-spacing:1.2px;text-transform:uppercase;color:var(--ink);white-space:nowrap}
+.reader .rbar{position:relative;z-index:2;display:flex;align-items:center;gap:10px;min-height:56px;box-sizing:border-box;width:100%;padding:env(safe-area-inset-top,0px) max(14px,env(safe-area-inset-right,0px)) 0 max(14px,env(safe-area-inset-left,0px));background:rgba(13,15,14,.95);border-bottom:1px solid var(--hair);flex:none}
+.reader .home{display:inline-flex;align-items:center;gap:9px;flex:0 1 auto;min-width:0;overflow:hidden;font-family:var(--f-mono);font-size:11px;letter-spacing:1.2px;text-transform:uppercase;color:var(--ink);white-space:nowrap}
 .reader .home .led{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 8px rgba(75,227,107,.8)}
 .reader .home .scope{color:var(--ink-dim);margin-left:6px}
 .reader .spacer{flex:1}
-.reader .rtoc{position:relative;font-family:var(--f-mono)}
-.reader .rtoc>summary{list-style:none;cursor:pointer;font-size:11px;letter-spacing:1.2px;text-transform:uppercase;color:var(--ink-mute);padding:9px 11px;border:1px solid var(--hair-strong)}
+.reader .rtoc{position:static;flex:none;font-family:var(--f-mono)}
+.reader .rtoc>summary{list-style:none;cursor:pointer;display:flex;align-items:center;min-height:44px;box-sizing:border-box;-webkit-tap-highlight-color:transparent;font-size:11px;letter-spacing:1.2px;text-transform:uppercase;color:var(--ink-mute);padding:9px 11px;border:1px solid var(--hair-strong)}
 .reader .rtoc>summary::-webkit-details-marker{display:none}
 .reader .rtoc[open]>summary{color:var(--green);border-color:var(--green)}
-.reader .rtoc ul{position:absolute;right:0;top:calc(100% + 8px);width:min(78vw,260px);margin:0;padding:6px;list-style:none;background:var(--paper-alt);border:1px solid var(--hair-strong);box-shadow:0 20px 50px rgba(0,0,0,.5);z-index:5}
+.reader .rtoc ul{position:absolute;right:max(14px,env(safe-area-inset-right,0px));top:calc(100% + 6px);width:min(78vw,260px);margin:0;padding:6px;list-style:none;background:var(--paper-alt);border:1px solid var(--hair-strong);box-shadow:0 20px 50px rgba(0,0,0,.5);z-index:5}
 .reader .rtoc li a{display:flex;gap:10px;padding:11px 12px;font-size:12px;color:var(--ink-mute);border-bottom:1px solid var(--hair);text-decoration:none}
 .reader .rtoc li:last-child a{border-bottom:none}
 .reader .rtoc li a:hover{color:var(--green);background:rgba(75,227,107,.05)}
 .reader .rtoc .tn{color:var(--ink-dim)}
-.reader .rclose{font-family:var(--f-mono);font-size:11px;letter-spacing:1.2px;text-transform:uppercase;color:var(--ink);background:none;border:1px solid var(--hair-strong);padding:9px 12px;cursor:pointer;min-height:40px}
+.reader .rclose{font-family:var(--f-mono);font-size:11px;letter-spacing:1.2px;text-transform:uppercase;color:var(--ink);background:none;border:1px solid var(--hair-strong);padding:9px 12px;cursor:pointer;min-height:44px;flex:none;-webkit-tap-highlight-color:transparent}
 .reader .rclose:hover,.reader .rclose:focus-visible{color:var(--green);border-color:var(--green)}
-.reader .rscroll{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;scroll-behavior:smooth}
+.reader .rscroll{flex:1;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;scroll-behavior:smooth}
+@media (max-width:560px){.reader .home .scope{display:none}.reader .rbar{gap:8px}}
 .reader .rmain{max-width:680px;margin:0 auto;padding:0 max(20px,env(safe-area-inset-left,0px)) 48px;font-family:var(--f-serif)}
 .reader .r-intro{padding:clamp(36px,8vw,64px) 0 8px;text-align:center;border-bottom:1px solid var(--hair)}
 .reader .r-intro .k{font-family:var(--f-mono);font-size:11px;letter-spacing:2.5px;text-transform:uppercase;color:var(--ink-mute)}
@@ -1141,13 +1142,14 @@ section{position:relative;padding-block:clamp(52px,12vw,116px)}
   var openBtn=document.getElementById('openReader'),reader=document.getElementById('reader'),
       closeBtn=document.getElementById('closeReader'),scroll=document.getElementById('rscroll'),rtoc=document.getElementById('rtoc');
   if(!openBtn||!reader)return;
-  function open(){reader.hidden=false;document.body.style.overflow='hidden';if(scroll)scroll.scrollTop=0;closeBtn.focus();}
-  function close(){reader.hidden=true;document.body.style.overflow='';openBtn.focus();}
+  function open(){reader.hidden=false;document.documentElement.style.overflow='hidden';document.body.style.overflow='hidden';if(scroll)scroll.scrollTop=0;closeBtn.focus({preventScroll:true});}
+  function close(){if(rtoc)rtoc.removeAttribute('open');reader.hidden=true;document.documentElement.style.overflow='';document.body.style.overflow='';openBtn.focus({preventScroll:true});}
   openBtn.addEventListener('click',open);
   closeBtn.addEventListener('click',close);
   document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!reader.hidden)close();});
+  reader.addEventListener('click',function(e){if(rtoc&&rtoc.open&&!rtoc.contains(e.target))rtoc.removeAttribute('open');});
   reader.querySelectorAll('.rtoc a[href^="#"]').forEach(function(a){
-    a.addEventListener('click',function(e){e.preventDefault();var t=reader.querySelector(a.getAttribute('href'));if(t)t.scrollIntoView({block:'start'});if(rtoc)rtoc.removeAttribute('open');});
+    a.addEventListener('click',function(e){e.preventDefault();var t=reader.querySelector(a.getAttribute('href'));if(rtoc)rtoc.removeAttribute('open');if(t&&scroll){var y=scroll.scrollTop+t.getBoundingClientRect().top-scroll.getBoundingClientRect().top-8;scroll.style.scrollBehavior='auto';scroll.scrollTop=y;scroll.style.scrollBehavior='';}});
   });
   var su=document.getElementById('readerSignup');
   if(su)su.addEventListener('click',function(){close();var s=document.getElementById('signup');if(s)s.scrollIntoView({behavior:'smooth'});});
